@@ -41,12 +41,6 @@ export const ContactMe = () => {
       href: `mailto:${profile.email}`,
       copyable: true,
     },
-    {
-      icon: "ri-phone-line",
-      title: t.contact.labels.phone,
-      content: profile.phone,
-      href: profile.phoneHref,
-    },
   ];
 
   const sendEmail = async (event: FormEvent<HTMLFormElement>) => {

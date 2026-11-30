@@ -195,7 +195,7 @@ export const en: Dictionary = {
     subtitle:
       "Interested in working together? Fill out the form and I'll get back to you as soon as possible.",
     infoHeading: "Contact information",
-    labels: { location: "Location", email: "Email", phone: "Phone" },
+    labels: { location: "Location", email: "Email" },
     availabilityHeading: "Availability",
     availableWord: "Available",
     availableRest: "for new opportunities.",

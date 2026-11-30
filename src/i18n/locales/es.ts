@@ -198,7 +198,7 @@ export const es: Dictionary = {
     subtitle:
       "¿Te interesa que trabajemos juntos? Completá el formulario y te respondo lo antes posible.",
     infoHeading: "Información de contacto",
-    labels: { location: "Ubicación", email: "Email", phone: "Teléfono" },
+    labels: { location: "Ubicación", email: "Email" },
     availabilityHeading: "Disponibilidad",
     availableWord: "Disponible",
     availableRest: "para nuevas oportunidades.",
