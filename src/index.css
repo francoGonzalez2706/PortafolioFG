@@ -140,6 +140,39 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Shared layout tokens: every section aligns to the same content column. */
+:root {
+  --content-max: 68rem;
+  --section-pad-y: 6rem;
+  --section-pad-x: 1.5rem;
+  --font-mono: "Fira Code", ui-monospace, monospace;
+}
+@media (max-width: 640px) {
+  :root {
+    --section-pad-y: 4rem;
+    --section-pad-x: 1rem;
+  }
+}
+
+.section-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+/* Respect the OS "reduce motion" setting for CSS-driven animations too. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
   font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
@@ -186,4 +219,9 @@ a {
   background-color: hsl(var(--primary));
   border-radius: 50%;
   z-index: 2;
+}
+
+/* Keep anchored sections clear of the floating header. */
+section[id] {
+  scroll-margin-top: 5rem;
 }

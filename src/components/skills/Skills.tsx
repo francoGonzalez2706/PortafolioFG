@@ -1,92 +1,67 @@
-import { SectionTitle } from "@components/ui/SectionTitle/SectionTitle";
+import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
+import { skillGroups } from "./skillGroups";
+import { useI18n } from "@i18n/context";
 import styles from "./Skills.module.css";
-import { useInView } from "@hooks/isInView";
-import { useScrollReveal } from "@hooks/useScrollReveal";
-type Skills = {
-  Frontend: { value: string[]; color: string };
-  Backend: { value: string[]; color: string };
-  Databases: { value: string[]; color: string };
-  DevOpsTools: { value: string[]; color: string };
-  Design: { value: string[]; color: string };
-};
+import { SectionTitle } from "@components/ui/SectionTitle/SectionTitle";
+import { SpotlightCard } from "@components/ui/SpotlightCard/SpotlightCard";
+import { fadeUp, scaleIn, stagger, viewportOnce } from "@lib/motion";
 
-const data: Skills = {
-  Frontend: {
-    value: ["React", "CSS", "HTML", "Javascript", "React Native + Expo"],
-    color: "var(--primary)",
-  },
-  Backend: {
-    value: ["Node.js", "Java/SpringBoot", "Python/Flask"],
-    color: "var(--destructive)",
-  },
-  Databases: {
-    value: ["MongoDB", "PostgreSQL", "MySQL"],
-    color: "#f80",
-  },
-  DevOpsTools: {
-    value: ["Git", "Docker", "Jest"],
-    color: "#A5F",
-  },
-  Design: {
-    value: ["Figma", "UI/UX Design", "Responsive Design"],
-    color: "#589",
-  },
-};
 export const Skills = () => {
-  const { refView, isInView } = useInView({
-    threshold: 0.5,
-  });
-  const { ref, isVisible } = useScrollReveal(
-    {
-      threshold: 0.2,
-    },
-    true
-  );
+  const { t } = useI18n();
 
   return (
-    <section id="skillData" style={{ padding: "5rem" }} ref={refView}>
-      <SectionTitle
-        subtitle="Technologies and tools I handle."
-        title="My Skills"
-      />
-      <div ref={ref}>
-        <div
-          className={`${styles.containerSkills}  ${
-            isVisible ? styles.visible : ""
-          }`}
+    <section id="skillData" className={styles.section}>
+      <div className="section-inner">
+        <SectionTitle
+          eyebrow={t.skills.eyebrow}
+          title={t.skills.title}
+          subtitle={t.skills.subtitle}
+        />
+        <motion.div
+          className={styles.bento}
+          variants={stagger(0.08)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
         >
-          {Object.keys(data).map((skills: string) => (
-            <div
-              className={`${styles.skills} ${
-                isInView ? styles.visibleCards : styles.invisibleCards
-              }`}
-            >
-              <h3>{skills}</h3>
-              <div className={styles.skillsTitleContainer}>
-                {data[skills as keyof Skills].value.map(
-                  (e: string, skillIndex) => {
-                    const delay = 0.1 * skillIndex + 0;
-
-                    return (
-                      <div
-                        key={e}
-                        className={`${styles.Title} ${
-                          isInView ? styles.scaleIn : styles.scaleOut
-                        }`}
-                        style={{
-                          animationDelay: `${delay}s`,
-                          backgroundColor: data[skills as keyof Skills].color,
-                        }}
-                      >
-                        <span>{e}</span>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+          {skillGroups.map((group) => {
+            const copy = t.skills.groups[group.id];
+            return (
+              <SpotlightCard
+                key={group.id}
+                className={`${styles.card} ${styles[group.span]}`}
+                style={{ "--spot-color": group.accent } as CSSProperties}
+                variants={fadeUp}
+                whileHover={{ y: -4 }}
+              >
+                <div className={styles.cardHeader}>
+                  <span className={styles.icon} aria-hidden="true">
+                    <i className={group.icon} />
+                  </span>
+                  <div>
+                    <h3 className={styles.title}>{copy.title}</h3>
+                    <p className={styles.blurb}>{copy.blurb}</p>
+                  </div>
+                </div>
+                <motion.ul
+                  className={styles.chips}
+                  variants={stagger(0.04, 0.1)}
+                >
+                  {(copy.skills ?? group.skills).map((skill) => (
+                    <motion.li
+                      key={skill}
+                      className={styles.chip}
+                      variants={scaleIn}
+                    >
+                      {skill}
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              </SpotlightCard>
+            );
+          })}
+        </motion.div>
       </div>
     </section>
   );

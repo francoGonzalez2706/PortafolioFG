@@ -1,7 +1,10 @@
-export const downloadCV = () => {
-  // Create a link to download the CV
+import type { Lang } from "@i18n/types";
+
+/** Downloads the ATS-friendly CV (built by cv/build.sh) in the given language. */
+export const downloadCV = (lang: Lang) => {
+  const fileName = `Franco_Gonzalez_CV_${lang.toUpperCase()}.pdf`;
   const link = document.createElement("a");
-  link.href = "/assets/Franco_Gonzalez_CV.pdf";
-  link.download = "Franco_Gonzalez_CV.pdf";
+  link.href = `${import.meta.env.BASE_URL}cv/${fileName}`;
+  link.download = fileName;
   link.click();
 };

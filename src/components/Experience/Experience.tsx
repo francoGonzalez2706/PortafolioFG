@@ -1,123 +1,202 @@
-import { useEffect, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import styles from "./Experience.module.css";
-import { experienceData } from "./ExperienceData";
+import {
+  experienceData,
+  formatMonth,
+  type ExperienceMeta,
+} from "./ExperienceData";
 import { SectionTitle } from "@components/ui/SectionTitle/SectionTitle";
-import { useScrollReveal } from "@hooks/useScrollReveal";
+import { SpotlightCard } from "@components/ui/SpotlightCard/SpotlightCard";
+import { useI18n } from "@i18n/context";
+import {
+  duration,
+  ease,
+  fadeUp,
+  scaleIn,
+  stagger,
+  viewportOnce,
+} from "@lib/motion";
 
-export const Exprerience = () => {
-  const { ref, isVisible } = useScrollReveal();
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const colors = ["#1e90f555", "#f4433655", "#f805", "#A5F5", "#5895"];
-  const scrollToCard = (index: number) => {
-    const container = carouselRef.current;
-    if (!container) return;
-    const card = container.children[index] as HTMLElement;
-    if (card) {
-      const offsetLeft = card.offsetLeft;
-      const containerWidth = container.offsetWidth;
-      const cardWidth = card.offsetWidth;
-      container.scrollTo({
-        left: offsetLeft - (containerWidth - cardWidth) / 2,
-        behavior: "smooth",
-      });
-    }
-  };
+const VISIBLE_RESPONSIBILITIES = 3;
 
-  const handlePrev = () => {
-    const newIndex =
-      activeIndex === 0 ? experienceData.length - 1 : activeIndex - 1;
-    setActiveIndex(newIndex);
-    scrollToCard(newIndex);
-  };
+const ExperienceItem = ({ job }: { job: ExperienceMeta }) => {
+  const { t } = useI18n();
+  const copy = t.experience.items[job.id];
+  const locale = t.meta.htmlLang;
+  const isCurrent = !job.end;
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
 
-  const handleNext = () => {
-    const newIndex =
-      activeIndex === experienceData.length - 1 ? 0 : activeIndex + 1;
-    setActiveIndex(newIndex);
-    scrollToCard(newIndex);
-  };
-
-  useEffect(() => {
-    scrollToCard(activeIndex);
-  }, []);
+  // Hiding a single item behind a toggle costs more than it saves.
+  const visibleCount =
+    copy.responsibilities.length > VISIBLE_RESPONSIBILITIES + 1
+      ? VISIBLE_RESPONSIBILITIES
+      : copy.responsibilities.length;
+  const pinned = copy.responsibilities.slice(0, visibleCount);
+  const extra = copy.responsibilities.slice(visibleCount);
 
   return (
-    <section className={`${styles.sectionExperience}`} id="experience">
-      <SectionTitle
-        subtitle="My professional career."
-        title="Work Experience"
+    <motion.li
+      className={styles.item}
+      variants={stagger(0.06)}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewportOnce}
+    >
+      <motion.span
+        className={`${styles.dot} ${isCurrent ? styles.dotCurrent : ""}`}
+        variants={scaleIn}
+        aria-hidden="true"
       />
-      <div ref={ref}>
-        <div className={styles.carouselWrapper}>
-          <div className={styles.icons}>
-            <i
-              className="ri-arrow-left-s-line"
-              onClick={() => handlePrev()}
-            ></i>
+
+      <SpotlightCard className={styles.card} variants={fadeUp}>
+        <header className={styles.cardHeader}>
+          <div>
+            <h3 className={styles.position}>{copy.position}</h3>
+            <p className={styles.company}>
+              {job.companyUrl ? (
+                <a
+                  href={job.companyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.companyLink}
+                >
+                  {copy.company ?? job.company}
+                  <i className="ri-arrow-right-up-line" aria-hidden="true" />
+                  <span className={styles.srOnly}>
+                    {" "}
+                    ({t.experience.opensInNewTab})
+                  </span>
+                </a>
+              ) : (
+                (copy.company ?? job.company)
+              )}
+            </p>
           </div>
-          <div
-            className={`${styles.experienceContainer}  ${
-              isVisible ? styles.visible : ""
-            }`}
-            ref={carouselRef}
-          >
-            {experienceData.map((job, i) => (
-              <div
-                className={`${styles.cardContainer} ${
-                  i === activeIndex ? styles.active : styles.inactive
-                }`}
-                onClick={() => {
-                  setActiveIndex(i);
-                  scrollToCard(i);
-                }}
+          <div className={styles.meta}>
+            <span className={styles.period}>
+              <time dateTime={job.start}>{formatMonth(job.start, locale)}</time>
+              {" – "}
+              {job.end ? (
+                <time dateTime={job.end}>{formatMonth(job.end, locale)}</time>
+              ) : (
+                t.experience.present
+              )}
+            </span>
+            {isCurrent && (
+              <span className={styles.current}>{t.experience.current}</span>
+            )}
+          </div>
+        </header>
+
+        <p className={styles.description}>{copy.description}</p>
+
+        {copy.highlights && (
+          <motion.ul className={styles.highlights} variants={stagger(0.05)}>
+            {copy.highlights.map((h) => (
+              <motion.li
+                key={h.name}
+                className={styles.highlight}
+                variants={fadeUp}
               >
-                <div className={styles.containerPosition}>
-                  <h3 className={styles.position}>{job.position}</h3>
-                  {job.isCurrent && (
-                    <span className={styles.actual}>Actual</span>
-                  )}
-                </div>
-                <div>
-                  <p className={styles.company}>{job.company}</p>
-                  <p className={styles.period}>{job.period}</p>
-                </div>
-                <p className={styles.description}>{job.description}</p>
-                <div>
-                  <h4 className={styles.responsabilities}>Responsabilities:</h4>
-                  <ul className={styles.listResp}>
-                    {job.responsabilities.map((item, i) => (
-                      <li key={i} className={styles.listItems}>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className={styles.responsabilities}>Tecnologías:</h4>
-                  <div className={styles.listTecnologies}>
-                    {job.tecnologies.map((tech, i) => (
-                      <div
-                        key={i}
-                        className={styles.itemTec}
-                        style={{
-                          backgroundColor: colors[i % colors.length],
-                        }}
-                      >
-                        {tech}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                <span className={styles.highlightName}>{h.name}</span>
+                <span className={styles.highlightSummary}>{h.summary}</span>
+              </motion.li>
             ))}
-          </div>
-          <div className={styles.icons}>
+          </motion.ul>
+        )}
+
+        <ul className={styles.responsibilities} id={listId}>
+          {pinned.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+          <AnimatePresence initial={false}>
+            {expanded &&
+              extra.map((item, i) => (
+                <motion.li
+                  key={item}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      duration: duration.fast,
+                      delay: i * 0.03,
+                      ease: ease.out,
+                    },
+                  }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                >
+                  {item}
+                </motion.li>
+              ))}
+          </AnimatePresence>
+        </ul>
+
+        {extra.length > 0 && (
+          <button
+            type="button"
+            className={styles.toggle}
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-controls={listId}
+          >
+            {expanded
+              ? t.experience.showLess
+              : t.experience.showMore(extra.length)}
             <i
-              className="ri-arrow-right-s-line"
-              onClick={() => handleNext()}
-            ></i>
-          </div>
+              className={`ri-arrow-down-s-line ${expanded ? styles.toggleIconOpen : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+
+        <ul
+          className={styles.technologies}
+          aria-label={t.experience.technologies}
+        >
+          {job.technologies.map((tech) => (
+            <li key={tech} className={styles.tech}>
+              {tech}
+            </li>
+          ))}
+        </ul>
+      </SpotlightCard>
+    </motion.li>
+  );
+};
+
+export const Experience = () => {
+  const { t } = useI18n();
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 60%"],
+  });
+  // Spring keeps the progress line smooth on wheel/trackpad scroll.
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+
+  return (
+    <section className={styles.sectionExperience} id="experience">
+      <div className="section-inner">
+        <SectionTitle
+          eyebrow={t.experience.eyebrow}
+          title={t.experience.title}
+          subtitle={t.experience.subtitle}
+        />
+        <div className={styles.timeline} ref={timelineRef}>
+          <span className={styles.rail} aria-hidden="true">
+            <motion.span
+              className={styles.railProgress}
+              style={{ scaleY: progress }}
+            />
+          </span>
+          <ol className={styles.list}>
+            {experienceData.map((job) => (
+              <ExperienceItem key={job.id} job={job} />
+            ))}
+          </ol>
         </div>
       </div>
     </section>

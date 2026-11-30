@@ -1,136 +1,209 @@
-import { SectionTitle } from "@components/ui/SectionTitle/SectionTitle";
-import styles from "./ContactMe.module.css";
+import { useRef, useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
-import { useRef } from "react";
+import { motion } from "framer-motion";
+import { SectionTitle } from "@components/ui/SectionTitle/SectionTitle";
+import { SpotlightCard } from "@components/ui/SpotlightCard/SpotlightCard";
+import { CopyButton } from "@components/ui/CopyButton/CopyButton";
 import { toast } from "@components/Toast/Toast";
+import { profile } from "@data/profile";
+import { useI18n } from "@i18n/context";
+import { fadeUp, stagger, viewportOnce } from "@lib/motion";
+import styles from "./ContactMe.module.css";
+
+/** Suggests a line break before "@" so long emails wrap at a readable point. */
+const withEmailBreak = (text: string) => {
+  const at = text.indexOf("@");
+  if (at <= 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <wbr />
+      {text.slice(at)}
+    </>
+  );
+};
 
 export const ContactMe = () => {
+  const { t } = useI18n();
   const form = useRef<HTMLFormElement | null>(null);
+  const [sending, setSending] = useState(false);
+
   const contactInfo = [
     {
       icon: "ri-map-pin-line",
-      title: "Location",
-      content: "Mendoza, Argentina",
+      title: t.contact.labels.location,
+      content: profile.location,
     },
     {
       icon: "ri-mail-line",
-      title: "Email",
-      content: "contact@francogonzalez.dev",
+      title: t.contact.labels.email,
+      content: profile.email,
+      href: `mailto:${profile.email}`,
+      copyable: true,
     },
     {
       icon: "ri-phone-line",
-      title: "Phone",
-      content: "+54 261 252 1316",
+      title: t.contact.labels.phone,
+      content: profile.phone,
+      href: profile.phoneHref,
     },
   ];
 
-  const sendEmail = (e: any) => {
-    e.preventDefault();
-    if (form.current)
-      emailjs
-        .sendForm(
-          import.meta.env.VITE_SERVICE_ID,
-          import.meta.env.VITE_TEMPLATE_ID,
-          form.current,
-          {
-            publicKey: import.meta.env.VITE_PUBLIC_KEY,
-          }
-        )
-        .then(
-          () => {
-            console.log("SUCCESS!");
-            toast({ message: "Mail Sended", type: "success" });
-            form.current?.reset();
-          },
-          (error) => {
-            console.error("FAILED...", error.text);
-            toast({ message: "FAILED try again", type: "success" });
-          }
-        );
-  };
-  return (
-    <section className={`${styles.sectionContactMe}`} id="contact">
-      <SectionTitle
-        subtitle="Interested in working together? Fill out the form below and I'll get back to you as soon as possible."
-        title="Get In Touch"
-      />
-      <div className={styles.containerInfo}>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "15px",
-            flex: 0.8,
-          }}
-        >
-          <div className={styles.info}>
-            {/* contact Info */}
-            <div className={styles.contact}>
-              <h3 className={styles.heading}>Contact Information</h3>
-              {contactInfo.map((item) => (
-                <div className={styles.itemsInfo}>
-                  <div
-                    className={styles.icon}
-                    style={{ backgroundColor: "rgba(var(--primary-rgb), 10%)" }}
-                  >
-                    <i className={item.icon} />
-                  </div>
-                  <div>
-                    <h4 style={{ fontSize: "bold" }}>{item.title}</h4>
-                    <p style={{ color: "var(--textMuted)" }}>{item.content}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className={styles.info}>
-            <div>
-              <h3 className={styles.heading}>Availability</h3>
-              <div className={styles.availability}>
-                <p className={styles.paragraph}>
-                  I'm currently{" "}
-                  <span className={styles.available}>available</span> for new
-                  opportunities.
-                </p>
-                <p className={styles.paragraph}>
-                  Looking for remote positions and interesting projects where I
-                  can contribute my Full Stack expertise.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+  const sendEmail = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!form.current || sending) return;
 
-        <div className={styles.formContainer}>
-          <form
-            ref={form}
-            onSubmit={sendEmail}
-            className={styles.form}
-            style={{ width: "100%" }}
+    setSending(true);
+    try {
+      await emailjs.sendForm(
+        import.meta.env.VITE_SERVICE_ID,
+        import.meta.env.VITE_TEMPLATE_ID,
+        form.current,
+        { publicKey: import.meta.env.VITE_PUBLIC_KEY },
+      );
+      toast({ message: t.contact.toastSuccess, type: "success" });
+      form.current.reset();
+    } catch (error) {
+      console.error("Contact form failed", error);
+      toast({ message: t.contact.toastError, type: "error" });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <section className={styles.section} id="contact">
+      <div className="section-inner">
+        <SectionTitle
+          eyebrow={t.contact.eyebrow}
+          title={t.contact.title}
+          subtitle={t.contact.subtitle}
+        />
+
+        <motion.div
+          className={styles.grid}
+          variants={stagger(0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
+        >
+          <div className={styles.aside}>
+            <SpotlightCard className={styles.card} variants={fadeUp}>
+              <h3 className={styles.heading}>{t.contact.infoHeading}</h3>
+              <ul className={styles.contactList}>
+                {contactInfo.map((item) => (
+                  <li key={item.icon} className={styles.contactItem}>
+                    <span className={styles.icon} aria-hidden="true">
+                      <i className={item.icon} />
+                    </span>
+                    <div>
+                      <p className={styles.contactLabel}>{item.title}</p>
+                      {item.href ? (
+                        <a className={styles.contactValue} href={item.href}>
+                          {withEmailBreak(item.content)}
+                        </a>
+                      ) : (
+                        <p className={styles.contactValue}>{item.content}</p>
+                      )}
+                    </div>
+                    {item.copyable && (
+                      <CopyButton
+                        value={item.content}
+                        label={t.contact.copyEmail}
+                        copiedLabel={t.contact.copied}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </SpotlightCard>
+
+            <SpotlightCard className={styles.card} variants={fadeUp}>
+              <h3 className={styles.heading}>
+                {t.contact.availabilityHeading}
+              </h3>
+              <p className={styles.paragraph}>
+                <span className={styles.status}>
+                  <span className={styles.statusDot} aria-hidden="true" />
+                  {t.contact.availableWord}
+                </span>{" "}
+                {t.contact.availableRest}
+              </p>
+              <p className={styles.paragraph}>{t.contact.availabilityText}</p>
+            </SpotlightCard>
+          </div>
+
+          <SpotlightCard
+            className={`${styles.card} ${styles.formCard}`}
+            variants={fadeUp}
           >
-            <div className={styles.nameAndEmail}>
-              <div className={styles.inputForm}>
-                <label htmlFor="">Name</label>
-                <input type="text" placeholder="Name" name="user_name" />
+            <form ref={form} onSubmit={sendEmail} className={styles.form}>
+              <div className={styles.row}>
+                <div className={styles.field}>
+                  <label htmlFor="contact-name">{t.contact.form.name}</label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    name="user_name"
+                    autoComplete="name"
+                    placeholder={t.contact.form.namePlaceholder}
+                    required
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="contact-email">{t.contact.form.email}</label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    name="user_email"
+                    autoComplete="email"
+                    placeholder={t.contact.form.emailPlaceholder}
+                    required
+                  />
+                </div>
               </div>
-              <div className={styles.inputForm}>
-                <label htmlFor="">Email</label>
-                <input type="email" placeholder="Email" name="user_email" />
+              <div className={styles.field}>
+                <label htmlFor="contact-subject">
+                  {t.contact.form.subject}
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  name="Subject"
+                  placeholder={t.contact.form.subjectPlaceholder}
+                />
               </div>
-            </div>
-            <div className={styles.inputForm}>
-              <label htmlFor="">Subject</label>
-              <input type="text" placeholder="Subject" name="Subject" />
-            </div>
-            <div className={styles.inputForm}>
-              <label htmlFor="">Message</label>
-              <textarea placeholder="Message" name="message" />
-            </div>
-            <button className={styles.sendBtn} type="submit">
-              Send Mesagge
-            </button>
-          </form>
-        </div>
+              <div className={styles.field}>
+                <label htmlFor="contact-message">
+                  {t.contact.form.message}
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={6}
+                  placeholder={t.contact.form.messagePlaceholder}
+                  required
+                />
+              </div>
+              <motion.button
+                className={styles.sendBtn}
+                type="submit"
+                disabled={sending}
+                aria-busy={sending}
+                whileHover={sending ? undefined : { y: -2 }}
+                whileTap={sending ? undefined : { scale: 0.98 }}
+              >
+                <i
+                  className={
+                    sending ? "ri-loader-4-line" : "ri-send-plane-line"
+                  }
+                  aria-hidden="true"
+                />
+                {sending ? t.contact.form.sending : t.contact.form.send}
+              </motion.button>
+            </form>
+          </SpotlightCard>
+        </motion.div>
       </div>
     </section>
   );
