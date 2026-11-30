@@ -1,0 +1,42 @@
+.card {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-color: var(--primary-rgb);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  transition: border-color 0.25s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x) var(--spot-y),
+    rgba(var(--spot-color), 0.14),
+    transparent 60%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.card:hover {
+  border-color: rgba(var(--spot-color), 0.45);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+/* Touch devices have no hover: keep the card calm. */
+@media (hover: none) {
+  .card::before {
+    display: none;
+  }
+}

@@ -1,0 +1,45 @@
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem var(--section-pad-x);
+  text-align: center;
+  color: var(--textColor);
+  background-color: var(--background);
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: clamp(4rem, 15vw, 8rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+}
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.text {
+  max-width: 28rem;
+  color: var(--muted-foreground);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  text-decoration: none;
+}
+.back:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}

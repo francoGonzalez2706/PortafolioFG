@@ -1,0 +1,46 @@
+.switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background-color: var(--secondary);
+  border: 1px solid var(--border);
+}
+
+.option {
+  position: relative;
+  min-width: 2.4rem;
+  min-height: 2rem;
+  padding: 0 0.55rem;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.option:hover {
+  color: var(--textColor);
+}
+.option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.active {
+  color: var(--primary-foreground);
+}
+.active:hover {
+  color: var(--primary-foreground);
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--primary);
+}
+.label {
+  position: relative;
+}

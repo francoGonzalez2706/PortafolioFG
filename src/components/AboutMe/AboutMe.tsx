@@ -1,86 +1,102 @@
+import { motion } from "framer-motion";
 import { SectionTitle } from "@components/ui/SectionTitle/SectionTitle";
 import styles from "./AboutMe.module.css";
 import aboutImg from "@assets/AboutImg.avif";
 import { downloadCV } from "../../utils";
-import { useScrollReveal } from "@hooks/useScrollReveal";
+import { fadeUp, scaleIn, stagger, viewportOnce } from "@lib/motion";
+import { profile } from "@data/profile";
+import { useI18n } from "@i18n/context";
 
 export const AboutMe = () => {
-  const { ref, isVisible } = useScrollReveal();
+  const { t, lang } = useI18n();
+  const years = new Date().getFullYear() - profile.careerStartYear;
 
-  const aboutMeData = [
-    { label: "Name", value: "Franco Gonzalez" },
-    { label: "Email", value: "franco.gonzalez.reale@gmail.com" },
-    { label: "Location", value: "Mendoza, Argentina" },
-    { label: "Availability", value: "Open to offers" },
+  const facts = [
+    { label: t.about.facts.name, value: profile.name },
+    { label: t.about.facts.location, value: profile.location },
+    { label: t.about.facts.email, value: profile.email, wide: true },
+    {
+      label: t.about.facts.availability,
+      value: t.about.availabilityValue,
+      highlight: true,
+      wide: true,
+    },
   ];
-  const currentYear = new Date().getFullYear();
 
   return (
-    <section className={`${styles.ContainerAbout}`} id="about">
-      <SectionTitle
-        subtitle="Learn more about my journey, experience, and what drives me as a developer."
-        title="About Me"
-      />
-      <div ref={ref}>
-        <div
-          className={`${styles.containerAboutData}  ${
-            isVisible ? styles.visible : ""
-          }`}
+    <section className={styles.section} id="about">
+      <div className="section-inner">
+        <SectionTitle
+          eyebrow={t.about.eyebrow}
+          title={t.about.title}
+          subtitle={t.about.subtitle}
+        />
+
+        <motion.div
+          className={styles.grid}
+          variants={stagger(0.12)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
         >
-          <div className={styles.ImgPlusYears}>
+          <motion.figure className={styles.media} variants={scaleIn}>
             <img
               src={aboutImg}
-              alt="Modern workspace with code on screen"
-              className={styles.imgAbout}
+              alt={t.about.imageAlt}
+              className={styles.image}
+              loading="lazy"
             />
-            <div className={styles.containerPlusYears}>
-              <div className={styles.content}>
-                <span className={styles.number}>{currentYear - 2022}+</span>
-                <span className={styles.label}>Years of Experience</span>
-              </div>
-            </div>
-          </div>
-          <div className={styles.aboutMe}>
-            <h3>Full-Stack Developer </h3>
-            <p className="text-muted-foreground mb-6">
-              I am a passionate Full-Stack Developer with a degree in Software
-              Development, bringing expertise in creating dynamic and
-              interactive web interfaces. My approach blends design and
-              functionality to provide optimized user experiences.
-            </p>
+            <figcaption className={styles.yearsBadge}>
+              <span className={styles.yearsNumber}>{years}+</span>
+              <span className={styles.yearsLabel}>
+                {t.about.yearsLine1}
+                <br />
+                {t.about.yearsLine2}
+              </span>
+            </figcaption>
+          </motion.figure>
 
-            <p className="text-muted-foreground mb-6">
-              With a focus on modern technologies like React, TypeScript, and
-              Three.js, I've successfully developed scalable applications and
-              interactive 3D interfaces that engage users and solve complex
-              problems.
-            </p>
+          <motion.div className={styles.content} variants={stagger(0.08)}>
+            <motion.p className={styles.lead} variants={fadeUp}>
+              {t.about.lead}
+            </motion.p>
+            {t.about.paragraphs.map((paragraph) => (
+              <motion.p key={paragraph} variants={fadeUp}>
+                {paragraph}
+              </motion.p>
+            ))}
 
-            <p className="text-muted-foreground mb-8">
-              My commitment to code quality, performance, and accessibility
-              allows me to develop efficient and maintainable applications. I am
-              excited to bring my skills and creativity to new challenges.
-            </p>
-
-            <div className={styles.gridAboutitems}>
-              {aboutMeData.map((data, index) => (
-                <div className={styles.gridItem} key={index}>
-                  <h4 className={styles.labelData}>{data.label}:</h4>
-                  <span
-                    className={`${styles.valueData} ${
-                      data.label === "Availability" ? styles.available : ""
-                    }`}
-                  >
-                    {data.value}
-                  </span>
-                </div>
+            <motion.dl className={styles.facts} variants={stagger(0.06)}>
+              {facts.map((item) => (
+                <motion.div
+                  key={item.label}
+                  className={`${styles.fact} ${item.wide ? styles.factWide : ""}`}
+                  variants={fadeUp}
+                >
+                  <dt>{item.label}</dt>
+                  <dd className={item.highlight ? styles.available : undefined}>
+                    {item.highlight && (
+                      <span className={styles.dot} aria-hidden="true" />
+                    )}
+                    {item.value}
+                  </dd>
+                </motion.div>
               ))}
-            </div>
-            <button onClick={downloadCV} className={styles.buttonResume}>
-              <i className="ri-download-line mr-2"></i> Download CV
-            </button>
-          </div>
-        </div>
+            </motion.dl>
+
+            <motion.button
+              type="button"
+              variants={fadeUp}
+              onClick={() => downloadCV(lang)}
+              className={styles.cvButton}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <i className="ri-download-line" aria-hidden="true" />
+              {t.about.downloadCv}
+            </motion.button>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

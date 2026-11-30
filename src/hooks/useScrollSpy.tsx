@@ -23,7 +23,7 @@ export const useScrollSpy = () => {
       setActiveSection(current);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     // Call once on mount to set initial state
     handleScroll();
