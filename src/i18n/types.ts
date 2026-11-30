@@ -83,7 +83,7 @@ export type Dictionary = {
     title: string;
     subtitle: string;
     infoHeading: string;
-    labels: { location: string; email: string; phone: string };
+    labels: { location: string; email: string };
     availabilityHeading: string;
     availableWord: string;
     availableRest: string;
