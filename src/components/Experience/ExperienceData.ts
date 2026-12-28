@@ -40,6 +40,7 @@ export const experienceData: ExperienceMeta[] = [
     id: "amelia",
     company: "Amelia Hub",
     start: "2024-08",
+    end: "2026-12",
     technologies: [
       "React",
       "TypeScript",
